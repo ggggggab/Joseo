@@ -26,6 +26,20 @@ public class JoseoScreen extends Screen {
             JoseoMod.faca = !JoseoMod.faca;
             button.setMessage(label("Modo faca", JoseoMod.faca));
         }).bounds(x, y + 24, 200, 20).build());
+
+        addRenderableWidget(Button.builder(label("Modo rosario", JoseoMod.rosario), button -> {
+            JoseoMod.rosario = !JoseoMod.rosario;
+            button.setMessage(label("Modo rosario", JoseoMod.rosario));
+        }).bounds(x, y + 48, 200, 20).build());
+
+        addRenderableWidget(Button.builder(label("Sonidos de baja", JoseoMod.sonidos), button -> {
+            JoseoMod.sonidos = !JoseoMod.sonidos;
+            button.setMessage(label("Sonidos de baja", JoseoMod.sonidos));
+        }).bounds(x, y + 72, 200, 20).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Probar sonido"), button -> {
+            JoseoMod.sonarBaja();
+        }).bounds(x, y + 96, 200, 20).build());
     }
 
     private static Component label(String name, boolean on) {
