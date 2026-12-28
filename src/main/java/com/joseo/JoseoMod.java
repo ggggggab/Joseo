@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.regex.Pattern;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -33,6 +35,20 @@ public class JoseoMod implements ClientModInitializer {
         KeyMapping open = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.joseo.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 
+        // Servidores de PvP: "X has been killed by TuNombre."
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!sonidos || overlay) {
+                return;
+            }
+            String texto = message.getString().replaceAll("\u00a7.", "");
+            String yo = Minecraft.getInstance().getUser().getName();
+            Pattern baja = Pattern.compile("has been killed by\\s.*?(?<![A-Za-z0-9_])"
+                    + Pattern.quote(yo) + "(?![A-Za-z0-9_])", Pattern.DOTALL);
+            if (baja.matcher(texto).find()) {
+                sonarUnaVez();
+            }
+        });
+
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             // Solo jugadores: mobs y animales se ignoran
             if (level.isClientSide() && entity instanceof Player victim) {
@@ -53,7 +69,7 @@ public class JoseoMod implements ClientModInitializer {
                     it.remove();
                 } else if (e.getKey().isDeadOrDying()) {
                     if (sonidos) {
-                        sonarBaja();
+                        sonarUnaVez();
                     }
                     it.remove();
                 }
@@ -65,6 +81,17 @@ public class JoseoMod implements ClientModInitializer {
                 client.setScreen(new JoseoScreen());
             }
         });
+    }
+
+    private static long ultimaBaja = 0;
+
+    // Evita que una misma baja suene dos veces (chat y muerte)
+    private static void sonarUnaVez() {
+        long ahora = System.currentTimeMillis();
+        if (ahora - ultimaBaja > 2000) {
+            ultimaBaja = ahora;
+            sonarBaja();
+        }
     }
 
     public static void sonarBaja() {
